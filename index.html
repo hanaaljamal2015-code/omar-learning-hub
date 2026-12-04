@@ -1,136 +1,189 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Omar Learning Hub</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#203050}
-header{background:linear-gradient(135deg,#4338ca,#0891b2);color:white;padding:30px 20px;border-radius:0 0 28px 28px;text-align:center}
-main{max-width:650px;margin:auto;padding:18px}
-.card{background:white;padding:22px;border-radius:22px;margin:15px 0;box-shadow:0 5px 18px #20305012}
-button{font-size:18px;border:0;border-radius:14px;padding:16px;width:100%;margin:7px 0;background:#4338ca;color:white;cursor:pointer}
-.option{background:#e8edff;color:#203050}
+body{margin:0;background:#edf3ff;color:#172544;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#4338ca,#0891b2);color:white;padding:24px;text-align:center;border-radius:0 0 28px 28px}
+main{max-width:700px;margin:auto;padding:16px}
+.card{background:white;border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 5px 20px #17254412}
+button{width:100%;padding:16px;border:0;border-radius:14px;background:#4338ca;color:white;font-size:18px;margin:6px 0;cursor:pointer}
+.option{background:#e8edff;color:#172544}
 .green{background:#dcfce7;color:#166534}
-.orange{background:#fff1dc;color:#92400e}
-h2{font-size:23px}
+.orange{background:#fff0d8;color:#92400e}
 p{font-size:19px;line-height:1.6}
-progress{width:100%;height:18px;accent-color:#16a34a}
+.ar{direction:rtl;background:#f0f7ff;padding:14px;border-radius:12px}
 small{color:#64748b}
+progress{width:100%;height:18px;accent-color:#16a34a}
+.atom{width:220px;height:220px;margin:20px auto;position:relative;border:3px solid #93c5fd;border-radius:50%;display:grid;place-items:center}
+.nucleus{background:#fee2e2;border-radius:50%;padding:22px;font-size:24px}
+.electron{position:absolute;background:#2563eb;color:white;border-radius:50%;padding:9px;top:10px;right:20px}
 </style>
 </head>
 <body>
 <header>
 <h1>🚀 Omar Learning Hub</h1>
 <p>Learn • Play • Succeed</p>
-<div>⭐ Stars: <span id="stars">0</span></div>
+⭐ Stars: <span id="stars">0</span>
 </header>
 <main id="app"></main>
 <script>
-let score=Number(localStorage.getItem('stars')||0);
-document.getElementById('stars').textContent=score;
-const app=document.getElementById('app');
-const questions=[
-{q:"What is the building unit of matter?",a:["Atom","Tissue","Organ"],c:0},
-{q:"What is the charge of a proton?",a:["Negative","Positive","Neutral"],c:1},
-{q:"Where are neutrons found?",a:["Outside the atom","Energy levels","Nucleus"],c:2},
-{q:"What is the charge of an electron?",a:["Negative","Positive","Neutral"],c:0},
-{q:"What is the mass number?",a:["Protons only","Protons + neutrons","Electrons only"],c:1}
+const app=document.getElementById("app");
+let stars=Number(localStorage.getItem("stars")||0);
+document.getElementById("stars").textContent=stars;
+let index=0;
+let mode="quiz";
+let answered=false;
+const lessons=[
+["Structure of the Atom","The atom is the building unit of matter.","الذرة هي وحدة بناء المادة."],
+["Proton","A proton has a positive charge (+).","البروتون شحنته موجبة ويوجد داخل النواة."],
+["Neutron","A neutron has no electric charge.","النيوترون متعادل الشحنة ويوجد داخل النواة."],
+["Electron","An electron has a negative charge (-).","الإلكترون شحنته سالبة ويوجد حول النواة."],
+["Atomic Number","Atomic number = Number of protons.","العدد الذري يساوي عدد البروتونات."],
+["Mass Number","Mass number = Protons + Neutrons.","العدد الكتلي يساوي مجموع البروتونات والنيوترونات."],
+["Neutral Atom","Number of protons = Number of electrons.","الذرة متعادلة لأن عدد البروتونات يساوي عدد الإلكترونات."]
 ];
-let i=0,locked=false;
-function speak(t){
-speechSynthesis.cancel();
-let u=new SpeechSynthesisUtterance(t);
-u.lang='en-GB';
-u.rate=0.75;
-speechSynthesis.speak(u);
-}
+const questions=[
+["What is the building unit of matter?",["Atom","Cell","Tissue"],0,"الذرة هي وحدة بناء المادة."],
+["What is the charge of a proton?",["Negative","Positive","Neutral"],1,"البروتون موجب الشحنة."],
+["Where are neutrons found?",["Energy levels","Outside the atom","Nucleus"],2,"النيوترونات داخل النواة."],
+["What is the charge of an electron?",["Negative","Positive","Neutral"],0,"الإلكترون سالب الشحنة."],
+["Atomic number equals the number of...",["Neutrons","Protons","Energy levels"],1,"العدد الذري يساوي عدد البروتونات."],
+["Mass number equals...",["Protons + electrons","Electrons + neutrons","Protons + neutrons"],2,"العدد الكتلي = البروتونات + النيوترونات."],
+["An atom has 6 protons and 6 neutrons. Its mass number is...",["12","6","18"],0,"نجمع 6 + 6 = 12."],
+["An atom is neutral because...",["It has no electrons","Protons = electrons","It has no nucleus"],1,"عدد الشحنات الموجبة يساوي عدد الشحنات السالبة."]
+];
 function home(){
 app.innerHTML=`
 <div class="card">
 <h2>👋 Welcome, Omar!</h2>
 <p>Small steps, big success!</p>
+<div class="ar">كل يوم خطوة صغيرة نحو النجاح.</div>
 </div>
 <div class="card">
 <h2>🔬 Science</h2>
 <p>First Preparatory • Term 1</p>
-<button onclick="lesson()">Start learning</button>
-<button class="green" onclick="start()">🎮 Play & Quiz</button>
+<button onclick="units()">Start learning</button>
+<button class="green" onclick="startQuiz()">🎮 Play & Quiz</button>
+<button class="orange" onclick="startCards()">🧠 Memory Cards</button>
 </div>
-<div class="card">
-<h2>📚 Other Subjects</h2>
+<div class="card"><h2>📚 Other Subjects</h2>
 <p>Math • English • Arabic • Social Studies</p>
-<small>Coming soon</small>
+<small>Coming soon</small></div>`;
+}
+function units(){
+app.innerHTML=`
+<button class="option" onclick="home()">← Home</button>
+<div class="card">
+<h2>🧪 Unit 1: Matter</h2>
+<button onclick="startLesson()">1. Structure of the Atom</button>
+<p>2. Periodic Table</p>
+<p>3. Matter and its Properties</p>
+<p>4. Chemical Bonds</p>
+</div>
+<div class="card"><h2>🧲 Unit 2: Force Fields</h2>
+<p>Electric Forces</p><p>Magnetic Forces</p><p>Gravitational Forces</p></div>
+<div class="card"><h2>🌱 Unit 3: Living Organisms</h2>
+<p>Cells and Life</p><p>General Characteristics</p><p>Microbes</p></div>
+<div class="card"><h2>🌍 Unit 4: Earth and Space</h2>
+<p>Solar System</p><p>Moon Phases and Eclipses</p></div>
+<small>More lessons coming soon.</small>`;
+}
+function startLesson(){index=0;showLesson()}
+function showLesson(){
+let l=lessons[index];
+app.innerHTML=`
+<button class="option" onclick="units()">← Science</button>
+<small>Lesson card ${index+1} of ${lessons.length}</small>
+<progress value="${index+1}" max="${lessons.length}"></progress>
+<div class="card">
+<h2>${l[0]}</h2>
+${index===0?'<div class="atom"><div class="nucleus">🔴⚪</div><div class="electron">−</div></div>':''}
+<p><b>${l[1]}</b></p>
+<div class="ar">${l[2]}</div>
+<button class="option" onclick="listen()">🔊 Listen (optional)</button>
+</div>
+<button onclick="nextLesson()">Next →</button>
+<button class="option" onclick="previousLesson()">← Previous</button>`;
+}
+function listen(){
+if("speechSynthesis" in window){
+speechSynthesis.cancel();
+let s=new SpeechSynthesisUtterance(lessons[index][1]);
+s.lang="en-GB";s.rate=0.75;
+speechSynthesis.speak(s);
+}}
+function nextLesson(){
+if(index<lessons.length-1){index++;showLesson()}
+else startQuiz();
+}
+function previousLesson(){
+if(index>0){index--;showLesson()}
+}
+function startQuiz(){index=0;showQuiz()}
+function showQuiz(){
+answered=false;
+let q=questions[index];
+app.innerHTML=`
+<button class="option" onclick="home()">← Home</button>
+<small>Question ${index+1} of ${questions.length}</small>
+<progress value="${index}" max="${questions.length}"></progress>
+<div class="card">
+<h2>🎯 Choose the correct answer</h2>
+<p>${q[0]}</p>
+${q[1].map((a,i)=>`<button class="option" onclick="check(${i},this)">${a}</button>`).join("")}
+<div id="feedback" aria-live="polite"></div>
 </div>`;
 }
-function lesson(){
-app.innerHTML=`
-<button onclick="home()">🏠 Home</button>
-<div class="card">
-<small>Unit 1 • Lesson 1</small>
-<h2>⚛️ Structure of the Atom</h2>
-<p>The atom is the building unit of matter.</p>
-<button onclick="speak('The atom is the building unit of matter.')">🔊 Listen</button>
-</div>
-<div class="card">
-<h2>Inside the nucleus</h2>
-<p>🔴 Proton: Positive charge (+)</p>
-<p>⚪ Neutron: Neutral charge (0)</p>
-<button onclick="speak('Proton. Positive charge. Neutron. Neutral charge.')">🔊 Listen</button>
-</div>
-<div class="card">
-<h2>Around the nucleus</h2>
-<p>🔵 Electron: Negative charge (-)</p>
-<button onclick="speak('Electron. Negative charge. Electrons move around the nucleus.')">🔊 Listen</button>
-</div>
-<button class="green" onclick="start()">🎮 Test yourself</button>`;
-}
-function start(){i=0;quiz()}
-function quiz(){
-locked=false;
-if(i>=questions.length){
-app.innerHTML=`
-<div class="card">
-<h1>🏆 Well done!</h1>
-<p>You completed the challenge!</p>
-<button onclick="start()">Play again</button>
-<button onclick="home()">🏠 Home</button>
-</div>`;
-return;
-}
-let x=questions[i];
-app.innerHTML=`
-<button onclick="home()">🏠 Home</button>
-<div class="card">
-<small>Question ${i+1} of ${questions.length}</small>
-<progress value="${i}" max="${questions.length}"></progress>
-<h2>${x.q}</h2>
-<button onclick="speak(questions[i].q)">🔊 Listen</button>
-${x.a.map((a,j)=>`<button class="option" onclick="answer(${j})">${a}</button>`).join('')}
-<p id="feedback" aria-live="polite"></p>
-<div id="next"></div>
-</div>`;
-}
-function answer(j){
-if(locked)return;
-let f=document.getElementById('feedback');
-if(j===questions[i].c){
-locked=true;
-score++;
-localStorage.setItem('stars',score);
-document.getElementById('stars').textContent=score;
-f.innerHTML='⭐ Excellent! Correct answer!';
-f.style.color='green';
-speak('Excellent! Correct answer!');
-document.getElementById('next').innerHTML='<button onclick="i++;quiz()">Next question ➜</button>';
+function check(i,b){
+if(answered)return;
+let q=questions[index];
+let f=document.getElementById("feedback");
+if(i===q[2]){
+answered=true;
+stars++;
+localStorage.setItem("stars",stars);
+document.getElementById("stars").textContent=stars;
+b.className="green";
+f.innerHTML=`<h2>🌟 Excellent!</h2><div class="ar">${q[3]}</div><button onclick="nextQuiz()">Next question →</button>`;
 }else{
-f.textContent='💪 Try again. You can do it!';
-f.style.color='#92400e';
-speak('Try again. You can do it!');
+b.className="orange";
+f.innerHTML='<p>💪 Try again!</p><div class="ar">حاول مرة أخرى، أنت تستطيع.</div>';
+}}
+function nextQuiz(){
+index++;
+if(index<questions.length)showQuiz();
+else app.innerHTML=`
+<div class="card">
+<h1>🏆 Great job!</h1>
+<p>You completed the challenge!</p>
+<p>⭐ Total stars: ${stars}</p>
+<button onclick="startQuiz()">Play again</button>
+<button class="green" onclick="home()">Home</button>
+</div>`;
 }
+function startCards(){index=0;showCard()}
+function showCard(){
+let l=lessons[index];
+app.innerHTML=`
+<button class="option" onclick="home()">← Home</button>
+<small>Memory card ${index+1} of ${lessons.length}</small>
+<div class="card">
+<h2>🧠 ${l[0]}</h2>
+<p>Can you remember the meaning?</p>
+<button class="orange" onclick="reveal()">👀 Reveal answer</button>
+<div id="answer" hidden>
+<p><b>${l[1]}</b></p>
+<div class="ar">${l[2]}</div>
+</div>
+</div>
+<button onclick="nextCard()">Next card →</button>`;
 }
+function reveal(){document.getElementById("answer").hidden=false}
+function nextCard(){index=(index+1)%lessons.length;showCard()}
 home();
 </script>
 </body>
