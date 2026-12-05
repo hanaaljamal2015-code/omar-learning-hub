@@ -234,6 +234,31 @@ const connectedNarrative = [[["Why can a piece of iron be divided into smaller p
 const previousConnectedLesson = lesson;
 lesson = function(){previousConnectedLesson(); const n=connectedNarrative[L]?.[I]; if(!n)return; const en=document.querySelector('#visualEn strong'), ar=document.querySelector('#visualAr p'); if(en)en.textContent=n[0]; if(ar)ar.textContent=n[1]; const audio=document.querySelector('.visualAudio button'); if(audio)audio.onclick=()=>novaVoice(n[0]); const copy=document.querySelector('.visualCopy'); if(copy){const label=copy.querySelector('#visualEn small');if(label)label.textContent='01 · UNDERSTAND THE IDEA';const link=copy.querySelector('.mapLink');if(link)link.textContent=I===0?'Start here · بداية الفكرة':lessons[L][2][I-1][0]+' → '+lessons[L][2][I][0];}};
 
+
+const enhancedLesson=lesson;
+function interactiveConcept(){
+ const host=document.querySelector('.visualArt'); if(!host)return;
+ let kind=L===0&&I>=5?'atom':L===6&&I<=2?'weight':L===3&&I>=3?'bond':L===8&&I===0?'plant':L===10&&I===2?'rotation':L===11&&I>=3?'eclipse':null;
+ if(!kind)return;
+ const panel=document.createElement('div');panel.className='newExperiment';host.prepend(panel);
+ let v=kind==='atom'?6:kind==='weight'?10:0, b=kind==='atom'?6:0;
+ const configs={atom:['Build an atom','غيّر عدد البروتونات والنيوترونات'],weight:['Mass and weight','غيّر الكتلة ومكان الجسم'],bond:['Share electrons','حرّك الإلكترونات نحو منتصف الذرتين'],plant:['Make glucose','غيّر توفر الضوء والماء'],rotation:['Day and night','أدر الأرض ولاحظ الجزء المضيء'],eclipse:['Earth shadow','حرّك القمر عبر ظل الأرض']};
+ panel.innerHTML=`<h3>${configs[kind][0]}</h3><p dir="rtl">${configs[kind][1]}</p><div class="newDrawing"></div><div class="newControls"></div><div class="newResult" aria-live="polite"></div>`;
+ const controls=panel.querySelector('.newControls'), drawing=panel.querySelector('.newDrawing'), result=panel.querySelector('.newResult');
+ const range=(label,min,max,value,fn)=>{let l=document.createElement('label');l.textContent=label+' ';let a=document.createElement('input');a.type='range';a.min=min;a.max=max;a.value=value;a.oninput=()=>{fn(+a.value);draw()};a.onchange=()=>learningCue('discover');l.append(a);controls.append(l)};
+ const btn=(label,fn)=>{let a=document.createElement('button');a.textContent=label;a.onclick=()=>{fn();draw();learningCue('discover')};controls.append(a)};
+ const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" fill="#172554">${t}</text>`;
+ function draw(){let h='',r='';if(kind==='atom'){h=C(150,83,62,'#fef3c7');for(let j=0;j<v+b;j++){let x=105+(j%6)*18,y=50+Math.floor(j/6)*18;h+=C(x,y,8,j<v?'#ef4444':'#64748b')}r=`Protons = ${v} · Neutrons = ${b} · Atomic number = ${v} · Mass number = ${v+b}`;}
+ else if(kind==='weight'){h=C(150,95,70,b?'#94a3b8':'#60a5fa')+`<rect x="130" y="15" width="40" height="30" rx="5" fill="#f59e0b"/>`+T(150,34,v+' kg');r=`Mass = ${v} kg · Weight ≈ ${(v*(b?1.6:9.8)).toFixed(1)} N on ${b?'Moon':'Earth'}`;}
+ else if(kind==='bond'){h=C(95,80,55,'#bfdbfe')+C(205,80,55,'#fecaca');let pairs=I-2;for(let j=0;j<pairs;j++){h+=C(95+v*.48,65+j*15,5,'#2563eb')+C(205-v*.48,65+j*15,5,'#dc2626')}r=v>=90?`${pairs} shared electron pair${pairs>1?'s':''} · ${['','H₂','O₂','N₂'][pairs]||''}`:'Move electrons together to share them.';}
+ else if(kind==='plant'){h=C(45,40,24,v?'#fbbf24':'#94a3b8')+`<path d="M150 145V65" stroke="#15803d" stroke-width="8"/><ellipse cx="120" cy="85" rx="36" ry="17" fill="#22c55e"/><ellipse cx="180" cy="65" rx="36" ry="17" fill="#16a34a"/>`+T(150,165,b?'Water available':'No water supplied');r=v&&b?'Light + water + carbon dioxide → glucose + oxygen (simplified)':'Photosynthesis is limited when light or water is missing.';}
+ else if(kind==='rotation'){let a=v*Math.PI/180;h=C(40,80,25,'#fbbf24')+C(180,80,58,'#172554')+`<path d="M180 22 A58 58 0 0 0 180 138Z" fill="#60a5fa"/>`+C(180+53*Math.cos(a),80+53*Math.sin(a),6,'#ef4444');r=Math.cos(a)<0?'The marked place faces the Sun: day.':'The marked place faces away: night.';}
+ else {let x=60+v*1.8;h=C(25,80,20,'#fbbf24')+C(100,80,25,'#2563eb')+`<path d="M100 55 L290 68 L290 92 L100 105Z" fill="#475569" opacity=".65"/>`+C(230,25+v*1.1,12,'#cbd5e1');let y=25+v*1.1;r=Math.abs(y-80)<3?'Total eclipse: Moon inside umbra (schematic).':Math.abs(y-80)<26?'Partial eclipse: part of Moon enters shadow.':'Moon outside the umbra.';}
+ drawing.innerHTML=`<svg viewBox="0 0 300 180" width="100%" role="img">${h}</svg>`;result.textContent=r;}
+ if(kind==='atom'){range('Protons',1,12,v,x=>v=x);range('Neutrons',0,12,b,x=>b=x)}else if(kind==='weight'){range('Mass (kg)',1,20,v,x=>v=x);btn('Earth',()=>b=0);btn('Moon',()=>b=1)}else if(kind==='plant'){btn('Light on / off',()=>v=1-v);btn('Water on / off',()=>b=1-b)}else range(kind==='rotation'?'Rotate Earth':'Move',0,kind==='rotation'?360:100,v,x=>v=x);draw();
+}
+lesson=function(){enhancedLesson();interactiveConcept()};
+
 home();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));}
 </script></html>
